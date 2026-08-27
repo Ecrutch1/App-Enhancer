@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Document Discovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ground:#F4F6F7;
+  --surface:#FFFFFF;
+  --surface-2:#EDF1F2;
+  --ink:#12191D;
+  --ink-2:#3A474E;
+  --muted:#66767E;
+  --line:#D8E0E3;
+  --line-strong:#B9C6CB;
+  --accent:#14586B;
+  --accent-soft:#E2EFF3;
+  --accent-ink:#0E3E4C;
+  --ok:#2C6E4B;
+  --ok-soft:#E1F0E7;
+  --warn:#95622A;
+  --warn-soft:#F7EDDD;
+  --bad:#A03A34;
+  --bad-soft:#F8E5E3;
+  --idle:#6C7A81;
+  --idle-soft:#E9EDEF;
+  --shadow:0 1px 2px rgba(18,25,29,.06),0 8px 24px -16px rgba(18,25,29,.28);
+  --radius:6px;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E1417;
+    --surface:#151D21;
+    --surface-2:#1B2529;
+    --ink:#E7EEF0;
+    --ink-2:#BCCACF;
+    --muted:#8B9BA2;
+    --line:#27343A;
+    --line-strong:#3A4A51;
+    --accent:#63B6CB;
+    --accent-soft:#12303A;
+    --accent-ink:#9AD4E3;
+    --ok:#79C79B;
+    --ok-soft:#14301F;
+    --warn:#D9A868;
+    --warn-soft:#33240F;
+    --bad:#E08A83;
+    --bad-soft:#361A18;
+    --idle:#8B9BA2;
+    --idle-soft:#1E282C;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E1417;--surface:#151D21;--surface-2:#1B2529;--ink:#E7EEF0;--ink-2:#BCCACF;--muted:#8B9BA2;
+  --line:#27343A;--line-strong:#3A4A51;--accent:#63B6CB;--accent-soft:#12303A;--accent-ink:#9AD4E3;
+  --ok:#79C79B;--ok-soft:#14301F;--warn:#D9A868;--warn-soft:#33240F;--bad:#E08A83;--bad-soft:#361A18;
+  --idle:#8B9BA2;--idle-soft:#1E282C;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -18px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;text-wrap:balance;margin:0}
+code,.mono{font-family:var(--mono)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* ---------- masthead ---------- */
+.masthead{
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.mast-inner{padding:26px 24px 20px;max-width:1080px;margin:0 auto;
+  display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:8px;
+}
+.mast h1{font-size:30px;line-height:1.15;letter-spacing:-.01em}
+.mast p.sub{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:56ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{
+  background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-2);
+  padding:8px 14px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:500;
+  display:inline-flex;align-items:center;gap:7px;transition:background .12s,border-color .12s,color .12s;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--accent);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+:root[data-theme="dark"] .btn.primary,
+:root:not([data-theme="light"]) .btn.primary{color:#0E1417}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .btn.primary{color:#fff}}
+.btn.primary:hover{filter:brightness(1.08)}
+
+/* ---------- meta strip ---------- */
+.meta{
+  background:var(--surface-2);border-bottom:1px solid var(--line);
+}
+.meta-grid{
+  max-width:1080px;margin:0 auto;padding:14px 24px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px;
+}
+.field label{
+  display:block;font-family:var(--mono);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:600;
+}
+.field input{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:6px 9px;font-size:13.5px;
+}
+.field input:focus{border-color:var(--accent);outline:none}
+
+/* ---------- tabs ---------- */
+.tabbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto}
+.tab{
+  background:none;border:none;border-bottom:2px solid transparent;padding:13px 14px;
+  cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:500;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab .num{
+  font-family:var(--mono);font-size:10px;background:var(--surface-2);color:var(--muted);
+  border-radius:99px;padding:2px 7px;font-weight:600;
+}
+.tab[aria-selected="true"] .num{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* ---------- layout ---------- */
+main{max-width:1080px;margin:0 auto;padding:26px 24px 80px}
+.panel[hidden]{display:none}
+.lede{
+  border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:0 0 26px;
+  color:var(--ink-2);font-size:14.5px;max-width:70ch;
+}
+.lede strong{color:var(--ink)}
+
+.groupbar{
+  display:flex;align-items:baseline;gap:12px;margin:34px 0 14px;
+  padding-bottom:7px;border-bottom:1px solid var(--line);
+}
+.groupbar:first-of-type{margin-top:0}
+.groupbar h2{font-size:17px}
+.groupbar .gnote{color:var(--muted);font-size:13px;font-family:var(--sans)}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;
+  border-left:3px solid var(--line-strong);
+}
+.card[data-state="ok"]{border-left-color:var(--ok)}
+.card[data-state="warn"]{border-left-color:var(--warn)}
+.card[data-state="bad"]{border-left-color:var(--bad)}
+.card-head{padding:15px 18px 0;display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.card-head h3{font-size:16.5px;line-height:1.3}
+.tagline{font-size:13px;color:var(--muted);font-family:var(--mono);margin-top:5px}
+.card-body{padding:12px 18px 16px}
+
+.chip{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.06em;padding:3px 8px;border-radius:3px;white-space:nowrap;
+  background:var(--accent-soft);color:var(--accent-ink);
+}
+.chip.n{background:var(--idle-soft);color:var(--idle)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+
+.usecase{color:var(--ink-2);margin:0 0 14px;max-width:72ch}
+.path{
+  font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:4px;padding:8px 11px;margin:0 0 14px;color:var(--ink-2);overflow-x:auto;white-space:nowrap;
+}
+.path b{color:var(--accent);font-weight:600}
+
+ol.steps{margin:0 0 14px;padding-left:20px;color:var(--ink-2)}
+ol.steps li{margin-bottom:7px}
+ol.steps code{font-size:12.5px;background:var(--surface-2);padding:1px 5px;border-radius:3px}
+.expect{
+  display:block;margin-top:4px;font-size:13.5px;color:var(--muted);
+}
+.expect b{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--ok);text-transform:uppercase}
+
+.watch{
+  background:var(--accent-soft);border-radius:4px;padding:11px 14px;margin:0 0 16px;
+  font-size:13.5px;color:var(--accent-ink);
+}
+.watch b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase;margin-bottom:3px;opacity:.85}
+.caveat{
+  background:var(--warn-soft);border-radius:4px;padding:11px 14px;margin:0 0 16px;
+  font-size:13.5px;color:var(--warn);
+}
+.caveat b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase;margin-bottom:3px;opacity:.85}
+
+/* ---------- response controls ---------- */
+.respond{border-top:1px dashed var(--line);padding-top:13px;margin-top:2px}
+.respond > .rlabel{
+  font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin-bottom:8px;display:block;
+}
+.opts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+.opt{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);
+  border-radius:99px;padding:6px 13px 6px 10px;cursor:pointer;font-size:13px;color:var(--ink-2);
+  background:var(--surface);transition:background .12s,border-color .12s,color .12s;
+}
+.opt:hover{border-color:var(--accent);color:var(--ink)}
+.opt input{appearance:none;width:13px;height:13px;border:1.5px solid var(--line-strong);border-radius:99px;margin:0;flex:none}
+.opt input:checked{border-width:4px}
+.opt.sel{font-weight:600}
+.opt[data-tone="ok"].sel{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt[data-tone="ok"].sel input{border-color:var(--ok)}
+.opt[data-tone="warn"].sel{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.opt[data-tone="warn"].sel input{border-color:var(--warn)}
+.opt[data-tone="bad"].sel{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opt[data-tone="bad"].sel input{border-color:var(--bad)}
+.opt[data-tone="idle"].sel{background:var(--idle-soft);border-color:var(--line-strong);color:var(--ink-2)}
+.opt[data-tone="idle"].sel input{border-color:var(--idle)}
+
+textarea{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:9px 11px;font-size:13.5px;resize:vertical;min-height:52px;line-height:1.5;
+}
+textarea:focus{border-color:var(--accent);outline:none}
+textarea::placeholder{color:var(--muted);opacity:.75}
+.pnote{display:none}
+
+/* ---------- compact rows (workflow / doctypes) ---------- */
+.row{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:9px;border-left:3px solid var(--line-strong);
+}
+.row[data-state="ok"]{border-left-color:var(--ok)}
+.row[data-state="warn"]{border-left-color:var(--warn)}
+.row[data-state="bad"]{border-left-color:var(--bad)}
+.row-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.row-num{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:600;flex:none}
+.row-head h4{font-size:14.5px;font-family:var(--sans);font-weight:600}
+.row p{margin:0 0 10px;color:var(--ink-2);font-size:13.5px;max-width:76ch}
+.row p code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:3px}
+
+.addbar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.addbar input{flex:1 1 200px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 10px;font-size:13.5px}
+.mini{
+  display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);
+  border-radius:4px;padding:8px 11px;margin-bottom:7px;font-size:13.5px;
+}
+.mini .grow{flex:1}
+.mini .x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 5px}
+.mini .x:hover{color:var(--bad)}
+
+/* ---------- summary ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:28px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stat .v{font-size:26px;font-family:var(--serif);font-weight:600;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:14px;color:var(--muted);font-weight:400}
+.sumsec{margin-bottom:26px}
+.sumsec h3{font-size:15px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sumitem{
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line-strong);
+  border-radius:4px;padding:11px 14px;margin-bottom:8px;font-size:13.5px;
+}
+.sumitem[data-state="ok"]{border-left-color:var(--ok)}
+.sumitem[data-state="warn"]{border-left-color:var(--warn)}
+.sumitem[data-state="bad"]{border-left-color:var(--bad)}
+.sumitem .t{font-weight:600;margin-bottom:3px}
+.sumitem .n{color:var(--ink-2);white-space:pre-wrap}
+.empty{color:var(--muted);font-size:13.5px;font-style:italic}
+
+.foot{max-width:1080px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12.5px}
+hr.rule{border:none;border-top:1px solid var(--line);margin:30px 0}
+
+@media (max-width:640px){
+  .mast h1{font-size:24px}
+  .mast-inner{padding:20px 18px 16px}
+  .wrap,main,.foot{padding-left:18px;padding-right:18px}
+  .tabs{padding:0 18px}
+  .meta-grid{padding:12px 18px}
+}
+
+/* ---------- print ---------- */
+@media print{
+  :root{--ground:#fff;--surface:#fff;--surface-2:#f4f4f4;--ink:#000;--ink-2:#222;--muted:#555;
+        --line:#bbb;--line-strong:#888;--accent:#14586B;--accent-soft:#eef4f6;--accent-ink:#14586B;
+        --shadow:none}
+  @page{margin:14mm 12mm}
+  body{background:#fff;font-size:10.5pt}
+  .tabbar,.tools,.no-print,.addbar{display:none !important}
+  .panel[hidden]{display:block !important}
+  .panel{break-before:page}
+  .panel:first-of-type{break-before:auto}
+  main{padding:0;max-width:none}
+  .mast-inner{padding:0 0 10px;max-width:none}
+  .meta-grid{padding:8px 0;max-width:none;border-bottom:1px solid #bbb}
+  .field input{border:none;border-bottom:1px solid #bbb;border-radius:0;padding:2px 0}
+  .card{box-shadow:none}
+  .row,.sumitem,.stat,.mini,.respond,.watch,.caveat,ol.steps li{box-shadow:none;break-inside:avoid}
+  .field input::placeholder{color:transparent}
+  textarea+.pnote{margin-bottom:2px}
+  textarea{display:none}
+  .pnote{
+    display:block;white-space:pre-wrap;border-left:2px solid #bbb;padding:2px 0 2px 9px;
+    font-size:10pt;color:#222;min-height:0;
+  }
+  .pnote:empty::before{content:"—";color:#999}
+  .opt{border-color:#999;padding:2px 8px 2px 4px;font-size:9.5pt}
+  .opt input{display:none}
+  .opt::before{content:"☐ ";font-family:var(--mono)}
+  .opt.sel::before{content:"☑ "}
+  .opt:not(.sel){color:#999;border-color:#ddd}
+  .opt.sel{border-width:1.5px;font-weight:700}
+  .watch,.caveat{border:1px solid #ccc;background:#f7f7f7;color:#222}
+  a{color:#000}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<style>
+/* --- additions for the discovery build --- */
+.agenda{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.agenda li{background:var(--surface);padding:13px 16px;display:grid;
+  grid-template-columns:62px 1fr;gap:14px;align-items:baseline}
+.agenda .clock{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);
+  font-variant-numeric:tabular-nums}
+.agenda .clock small{display:block;color:var(--muted);font-weight:400;font-size:10.5px;letter-spacing:.06em}
+.agenda h4{font-family:var(--sans);font-size:14.5px;font-weight:600;margin:0 0 2px}
+.agenda p{margin:0;color:var(--ink-2);font-size:13.5px;max-width:74ch}
+
+.qcard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);padding:15px 17px;margin-bottom:11px}
+.qcard .qn{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em}
+.qcard h4{font-family:var(--serif);font-size:16px;font-weight:600;margin:3px 0 6px;line-height:1.35}
+.qcard .hint{color:var(--muted);font-size:13px;margin:0 0 11px;max-width:76ch}
+.qcard textarea{min-height:66px}
+
+.rank{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line-strong);
+  border-radius:var(--radius);padding:12px 15px;margin-bottom:8px}
+.rank[data-state="ok"]{border-left-color:var(--ok)}
+.rank[data-state="warn"]{border-left-color:var(--warn)}
+.rank[data-state="bad"]{border-left-color:var(--bad)}
+.rank[data-state="idle"]{border-left-color:var(--line-strong)}
+.rank-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.rank-head .d{color:var(--muted);font-size:13px}
+.rank .who{margin-top:8px}
+.rank .who input{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);
+  border-radius:4px;padding:6px 10px;font-size:13px}
+.rank .who input:focus{border-color:var(--accent);outline:none}
+
+.txn{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 17px;margin-bottom:11px;border-left:3px solid var(--line-strong)}
+.txn h4{font-family:var(--sans);font-size:14px;font-weight:600;margin:0 0 11px;
+  display:flex;gap:9px;align-items:baseline}
+.txn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px;margin-bottom:10px}
+
+.cov{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);
+  border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:4px;
+  padding:9px 13px;margin-bottom:6px}
+.cov[data-state="ok"]{border-left-color:var(--ok)}
+.cov[data-state="warn"]{border-left-color:var(--warn)}
+.cov[data-state="bad"]{border-left-color:var(--bad)}
+.cov .cnum{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:600;flex:none;width:26px}
+.cov .ctitle{flex:1 1 260px;font-size:13.5px}
+.cov .opts{margin:0}
+.cov .opt{padding:4px 11px 4px 8px;font-size:12.5px}
+
+.prep{background:var(--accent-soft);border-radius:var(--radius);padding:14px 17px;margin:0 0 22px;
+  color:var(--accent-ink);font-size:14px;max-width:76ch}
+.prep b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase;margin-bottom:5px;opacity:.85}
+.prep .quote{font-family:var(--serif);font-size:15px;font-style:italic;margin-top:8px;display:block}
+
+.scopebox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:14px}
+.scopebox h4{font-family:var(--sans);font-size:14px;font-weight:600;margin:0 0 4px}
+.scopebox .k{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin:12px 0 5px;display:block}
+.shortlist{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.field select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:6px 9px;font-size:13.5px}
+.field select:focus{border-color:var(--accent);outline:none}
+@media print{
+  .agenda li{break-inside:avoid}
+  .qcard,.rank,.txn,.cov,.scopebox,.prep{break-inside:avoid;box-shadow:none}
+  .rank .who input{border:none;border-bottom:1px solid #bbb;border-radius:0;padding:2px 0}
+  .txn-grid input{border:none;border-bottom:1px solid #bbb;border-radius:0}
+}
+</style>
+
+<header class="masthead">
+  <div class="mast-inner mast">
+    <div>
+      <div class="eyebrow">Banner Finance · Ellucian AppEnhancer · Discovery</div>
+      <h1>Which documents actually matter?</h1>
+      <p class="sub">The configuration is built. This session isn't a demo review — it's finding the four or five documents that carry the real workload, so phase one is built around those and nothing else.</p>
+    </div>
+    <div class="tools no-print">
+      <button class="btn" id="themeBtn" type="button">◐ Theme</button>
+      <button class="btn" id="loadBtn" type="button">↥ Load</button>
+      <button class="btn" id="saveBtn" type="button">↧ Save file</button>
+      <button class="btn primary" id="printBtn" type="button">⎙ Print / PDF</button>
+      <input type="file" id="loadInput" accept="application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<section class="meta">
+  <div class="meta-grid">
+    <div class="field"><label for="m-sess">Session</label>
+      <select id="m-sess" data-meta="sess">
+        <option>Group session</option>
+        <option>1:1 — Accounts Payable</option>
+        <option>1:1 — Purchasing</option>
+        <option>1:1 — Finance liaison</option>
+        <option>Reconvene / scope lock</option>
+      </select></div>
+    <div class="field"><label for="m-date">Date</label><input id="m-date" data-meta="date" type="text"></div>
+    <div class="field"><label for="m-who">Who's in the room</label><input id="m-who" data-meta="who" type="text" placeholder="Names"></div>
+    <div class="field"><label for="m-by">Notes taken by</label><input id="m-by" data-meta="by" type="text" placeholder="Your name"></div>
+    <div class="field"><label for="m-env">Environment</label><input id="m-env" data-meta="env" type="text" value="Banner TEST (cab-tst-appnav)"></div>
+  </div>
+</section>
+
+<nav class="tabbar no-print" aria-label="Sections">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-panel="p-today" aria-selected="true">Run the session</button>
+    <button class="tab" role="tab" data-panel="p-rank" aria-selected="false">What matters <span class="num" id="n-rank">0/16</span></button>
+    <button class="tab" role="tab" data-panel="p-11" aria-selected="false">1:1 deep dive</button>
+    <button class="tab" role="tab" data-panel="p-scope" aria-selected="false">Coverage &amp; scope <span class="num" id="n-gaps">0/10</span></button>
+    <button class="tab" role="tab" data-panel="p-sum" aria-selected="false">Summary</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ TODAY ============ -->
+  <section class="panel" id="p-today" role="tabpanel">
+    <p class="lede"><strong>Forty-five minutes, and only ten of them are a demo.</strong> Showing all four scenarios teaches the same pattern four times. Two is enough — then spend the hour on the part nobody else can supply: what actually crosses their desks.</p>
+
+    <ul class="agenda" id="agendaList"></ul>
+
+    <div class="groupbar"><h2>The demo — two scenarios</h2><span class="gnote">Enough to teach the pattern. Verify the other two yourself.</span></div>
+    <div id="demoList"></div>
+
+    <div class="groupbar"><h2>Verified separately</h2><span class="gnote">Same pattern, different form — run these on your own and record the result</span></div>
+    <div id="quickList"></div>
+
+    <div class="groupbar"><h2>The questions</h2><span class="gnote">Twenty minutes · capture verbatim where you can — the wording matters later</span></div>
+    <div id="qList"></div>
+  </section>
+
+  <!-- ============ RANK ============ -->
+  <section class="panel" id="p-rank" role="tabpanel" hidden>
+    <p class="lede"><strong>This is the output that sets phase one.</strong> Sixteen document types are configured. Ask how often each one is actually handled — not whether it exists, but whether it crosses someone's desk this week. Everything marked <em>every day</em> or <em>every week</em> becomes the short list; the rest can wait or never arrive.</p>
+    <div class="prep"><b>How to run it</b>Read the type name and what it's for, then ask: <em>“how often does one of these come through your hands?”</em> Don't let the room converge — if AP and Purchasing disagree on frequency, that disagreement is itself the finding. Note who handles it.</div>
+    <div id="rankList"></div>
+  </section>
+
+  <!-- ============ 1:1 ============ -->
+  <section class="panel" id="p-11" role="tabpanel" hidden>
+    <p class="lede"><strong>Forty-five minutes each, with the AP rep and the Purchasing rep.</strong> This is where the real elicitation happens — the group session exists to give everyone the same vocabulary and to expose the handoff between the two of them. Open a fresh copy of this page per interview and set the Session field above.</p>
+
+    <div class="prep">
+      <b>Send this when you book it</b>
+      <span class="quote">“Bring the last three transactions you worked — the numbers, and whatever paper or email came with them. I'm not going to demo anything; I want to understand what actually crosses your desk.”</span>
+    </div>
+
+    <div class="groupbar"><h2>Three real transactions</h2><span class="gnote">Concrete beats abstract — never ask “what's your process”</span></div>
+    <div id="txnList"></div>
+
+    <div class="groupbar"><h2>Follow-up questions</h2><span class="gnote">After the transactions, not before</span></div>
+    <div id="iList"></div>
+  </section>
+
+  <!-- ============ COVERAGE + SCOPE ============ -->
+  <section class="panel" id="p-scope" role="tabpanel" hidden>
+    <p class="lede"><strong>Coverage check, not a survey.</strong> Twenty workflows the configuration already supports. Don't walk the group through them — tick off what came up on its own, and use what's left as prompts for the deep dives. A workflow nobody mentions unprompted is a workflow nobody needs yet.</p>
+    <div id="covList"></div>
+
+    <div class="groupbar"><h2>Phase one scope</h2><span class="gnote">Fill this in at the reconvene, from the short list</span></div>
+    <div class="scopebox">
+      <h4>What we're building first</h4>
+      <span class="k">Short list — from the volume pass</span>
+      <div class="shortlist" id="shortList"><span class="empty">Nothing marked daily or weekly yet.</span></div>
+      <span class="k">Deliberately out of scope for phase one</span>
+      <textarea data-note="scope_out" placeholder="Types and workflows we're consciously deferring, and why…"></textarea>
+      <div class="pnote" data-pfor="scope_out"></div>
+      <span class="k">What has to be true before go-live</span>
+      <textarea data-note="scope_ready" placeholder="Training, security decisions, cutover date, backfile…"></textarea>
+      <div class="pnote" data-pfor="scope_ready"></div>
+    </div>
+
+    <div class="groupbar"><h2>Known limits &amp; open decisions</h2><span class="gnote">Name the first three out loud rather than get caught by them</span></div>
+    <div id="gapList"></div>
+
+    <div class="groupbar"><h2>Action items</h2><span class="gnote">Who does what, by when</span></div>
+    <div id="actionList"></div>
+    <div class="addbar no-print">
+      <input id="a-what" type="text" placeholder="What needs to happen">
+      <input id="a-who" type="text" placeholder="Owner" style="flex:0 1 140px">
+      <input id="a-when" type="text" placeholder="By when" style="flex:0 1 130px">
+      <button class="btn" type="button" id="a-add">+ Add</button>
+    </div>
+
+    <div class="groupbar"><h2>Parking lot</h2><span class="gnote">Raised, not resolved</span></div>
+    <div id="parkList"></div>
+    <div class="addbar no-print">
+      <input id="p-what" type="text" placeholder="Question or issue to come back to">
+      <button class="btn" type="button" id="p-add">+ Add</button>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <section class="panel" id="p-sum" role="tabpanel" hidden>
+    <p class="lede"><strong>Everything captured, in one place.</strong> <em>Print / PDF</em> produces the full record — this summary plus every section with your notes filled in.</p>
+    <div class="stats" id="statList"></div>
+    <div id="sumBody"></div>
+  </section>
+</main>
+
+<div class="foot">
+  Wayne County Community College District · Banner Finance + Ellucian AppEnhancer (Banner Document Management) · Discovery session, TEST environment.
+  Notes live in this page only — use <strong>Save file</strong> to keep a copy or <strong>Print / PDF</strong> to produce the record.
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ data ============ */
+
+var AGENDA = [
+  {c:"0:00", d:"10 min", t:"Show the pattern, not the product",
+   b:"Two scenarios, live. Say the sentence once and let the screen do the rest: a document filed against a Banner record can be found again by anyone who opens that record."},
+  {c:"0:10", d:"20 min", t:"Their work, not ours",
+   b:"Seven questions about actual transactions. Ask, shut up, write down what they say. The wording they use is what you'll build the training around."},
+  {c:"0:30", d:"10 min", t:"Which documents actually matter",
+   b:"The volume pass. Sixteen types, one question each. This is what sets phase one — and it's the part that can't be done alone in a room with IT."},
+  {c:"0:40", d:"5 min", t:"Book the deep dives",
+   b:"Forty-five minutes each with AP and Purchasing, this week. Tell them what to bring: the last three transactions they worked."}
+];
+
+var DEMO_OPTS = [
+  {v:"ok",   t:"Works as expected", tone:"ok"},
+  {v:"warn", t:"Works, with issues", tone:"warn"},
+  {v:"bad",  t:"Does not work",      tone:"bad"},
+  {v:"idle", t:"Not demonstrated",   tone:"idle"}
+];
+
+var DEMO = [
+  {
+    id:"d3", stage:"Show first",
+    title:"The invoice image — the one everybody recognizes",
+    path:"FAIINVE / FAAINVE → <b>B-F-DOCS</b> · invoice I2608432",
+    usecase:"The vendor's invoice attached to the Banner I-number. Start here because it's the document with the widest audience in the room — AP files it, approvers read it, auditors ask for it.",
+    steps:[
+      {s:'Open <code>FAIINVE</code>, enter invoice <code>I2608432</code>, Go, <code>Retrieve Documents</code>.',
+       e:'The invoice image already on file opens from B-F-DOCS — exactly what an approver or auditor would see.'},
+      {s:'Open <code>FAAINVE</code>, call up an existing invoice (e.g. <code>I2608429</code>) → <code>Add Documents</code> → Import File → Document Type <code>PAYMENT SUPPORT</code> → Save.',
+       e:'Saves against the I-number with no typing of index values. Retrieve now shows the invoice image plus the support document.'}
+    ],
+    watch:"Point at the index fields filling themselves in and say it plainly: nobody types the invoice number or the vendor name. That single behaviour is the whole argument against a shared drive — and it's the part people miss if you narrate the clicks instead.",
+    caveat:"New invoice entry is out of scope for this pass — the TEST clone doesn't run posting, so we're using existing invoice numbers. Entry with attach was proven separately."
+  },
+  {
+    id:"d4", stage:"Close with this",
+    title:"One search, everything for a vendor",
+    path:"AppEnhancer Web Access → <b>B-F-DOCS</b> · New Query · VENDOR NAME = POCKET*",
+    usecase:"Research and audit: every document for a vendor across purchase orders, requisitions and invoices — without knowing a single document number.",
+    steps:[
+      {s:'In the AppEnhancer window, open the application list → <code>B-F-DOCS</code> → New Query.'},
+      {s:'In <code>VENDOR NAME</code> enter <code>POCKET*</code> and run.',
+       e:'Every B-F-DOCS document for that vendor comes back, across types and transaction numbers. Any result opens for viewing.'}
+    ],
+    watch:"This is the moment that lands. Don't explain it — run it, then ask the room how long that request takes today. Whatever number comes back is the number you quote for the rest of the project."
+  }
+];
+
+var QUICK = [
+  {id:"q1", t:"Vendor file — W-9 and insurance on the vendor record", p:"FTMVEND · B-F-ID · vendor A00492512"},
+  {id:"q2", t:"Purchase order support — packing slip on the P-number", p:"FPIPURR · B-F-DOCS · PO P2600010"}
+];
+
+var QUESTIONS = [
+  {id:"e1", q:"Walk me through the last invoice you paid this week.",
+   h:"Push past “I enter it in Banner.” What physically arrived, from whom, in what form — paper, email attachment, vendor portal? You're after the artifact, not the process."},
+  {id:"e2", q:"Where is that paper right now?",
+   h:"Shared drive, Outlook folder, a binder, someone's desk drawer. Whatever they answer is the document management system they have today — and the thing you're replacing."},
+  {id:"e3", q:"In the last month, how many times did someone ask you to go find a document?",
+   h:"Who asked, and what did they want? This is retrieval demand, and it's the number that justifies the whole project. Get a count, not an impression."},
+  {id:"e4", q:"What do you photocopy or scan today, and why?",
+   h:"A copy exists because two people both need the same thing. Every copy in the office is a document asking to be filed once and retrieved twice."},
+  {id:"e5", q:"When a purchase moves from Purchasing to AP — what travels with it, and what gets lost?",
+   h:"The seam. This is the question that only works with both of them in the room, and it's the reason this session isn't just two 1:1s."},
+  {id:"e6", q:"What will you still have to do on paper after this?",
+   h:"Wet signatures, the bank, the auditor, a state form. Name the constraints now, out loud, so nobody promises they'll disappear and then has to walk it back."},
+  {id:"e7", q:"If one document were always attached to the record, which would save you the most time?",
+   h:"The single best question for setting phase one. Ask each person in turn and write down all the answers — do not let the room converge on one."}
+];
+
+var IQ = [
+  {id:"i1", q:"What would break if the shared drive folder went away tomorrow?",
+   h:"Surfaces the dependencies nobody documents — the spreadsheet that links to it, the auditor who has the path bookmarked."},
+  {id:"i2", q:"What do you keep your own copy of, separate from the official file?",
+   h:"Personal copies exist because the official file isn't trusted or isn't reachable. Both are worth knowing."},
+  {id:"i3", q:"Who calls you asking for documents, and what do they ask for?",
+   h:"Names the audience for retrieval — which may be people who will never file anything themselves."},
+  {id:"i4", q:"Tell me about a document you couldn't find when you needed it.",
+   h:"The worst case. This is the story you'll retell to justify budget, and it's usually offered freely."},
+  {id:"i5", q:"Of everything we just walked through — what would you not want to change?",
+   h:"Protects you from breaking something that works. Also flushes out quiet resistance before go-live rather than after."}
+];
+
+var TXN = [1,2,3];
+
+var RANK_OPTS = [
+  {v:"daily",   t:"Every day",           tone:"ok"},
+  {v:"weekly",  t:"Every week",          tone:"ok"},
+  {v:"monthly", t:"Monthly",             tone:"warn"},
+  {v:"rare",    t:"A few times a year",  tone:"idle"},
+  {v:"never",   t:"Never — not us",      tone:"bad"}
+];
+var RANK_TONE = {daily:"ok",weekly:"ok",monthly:"warn",rare:"idle",never:"bad"};
+
+var TYPES = [
+  {app:"B-F-ID", appnote:"Keyed on the vendor A-number · filed and retrieved from FTMVEND",
+   items:[
+     {id:"t1", name:"VENDOR W-9", d:"Vendor tax identification form"},
+     {id:"t2", name:"VENDOR INSURANCE", d:"Certificate of insurance, plus renewals"}
+   ]},
+  {app:"B-F-DOCS", appnote:"Keyed on the transaction number (R / P / I) · filed from the requisition, PO or invoice pages",
+   items:[
+     {id:"t3", name:"QUOTE", d:"Bid or quote backup on a requisition"},
+     {id:"t4", name:"SCOPE OF WORK", d:"Specifications on a requisition"},
+     {id:"t5", name:"SOLE SOURCE", d:"Sole-source justification"},
+     {id:"t6", name:"PURCHASE ORDER", d:"Order confirmation or signed PO copy"},
+     {id:"t7", name:"CONTRACT", d:"Agreement formalized by the PO"},
+     {id:"t8", name:"RECEIVING", d:"Packing slip or delivery confirmation"},
+     {id:"t9", name:"INVOICE", d:"The vendor invoice image on the I-number"},
+     {id:"t10", name:"PAYMENT SUPPORT", d:"Statements, credit memos, correspondence"},
+     {id:"t11", name:"EMAIL APPROVAL", d:"Emailed approval or exception, saved as PDF"},
+     {id:"t12", name:"CHECK", d:"Retrieved from payment-history pages"},
+     {id:"t13", name:"INVOICE PAYMENT", d:"Retrieved from payment-history pages"}
+   ]},
+  {app:"B-F-GRNT", appnote:"Keyed on the grant code · retrieved from FRAGRNT — unusable until grant records exist in Banner",
+   items:[
+     {id:"t14", name:"GRANT AWARD", d:"Award notice and agreement"},
+     {id:"t15", name:"GRANT REPORT", d:"Reporting submitted against the grant"},
+     {id:"t16", name:"GRANT CORRESPONDENCE", d:"Correspondence with the funder"}
+   ]}
+];
+
+var COV_OPTS = [
+  {v:"ok",   t:"Came up",        tone:"ok"},
+  {v:"warn", t:"Prompt in 1:1",  tone:"warn"},
+  {v:"bad",  t:"Doesn't apply",  tone:"bad"}
+];
+
+var COV = [
+  {g:"A", gt:"Vendor setup & maintenance", items:[
+    {n:1,t:"File a W-9 on a vendor, then find it"},
+    {n:2,t:"File and renew a vendor insurance certificate"},
+    {n:3,t:"Vendor file review before awarding or reactivating"}]},
+  {g:"B", gt:"Requisition stage", items:[
+    {n:4,t:"Attach bid or quote backup to a requisition"},
+    {n:5,t:"Attach specifications / scope of work"},
+    {n:6,t:"Sole-source justification"},
+    {n:7,t:"Buyer reviews requisition backup before creating the PO"}]},
+  {g:"C", gt:"Purchase order stage", items:[
+    {n:8,t:"Supporting document on a PO — confirmation or signed copy"},
+    {n:9,t:"Contract attached when the PO formalizes an agreement"},
+    {n:10,t:"Receiving confirmation — packing slip, filed from the PO"}]},
+  {g:"D", gt:"Invoice & payment stage", items:[
+    {n:11,t:"Direct-pay invoice processing"},
+    {n:12,t:"PO-based (regular) invoice processing"},
+    {n:13,t:"Approver reviews the invoice image before approving"},
+    {n:14,t:"Payment support documentation"},
+    {n:15,t:"Email approval / exception documentation"},
+    {n:16,t:"Check and payment research from FAICHKH / FAAPAYC"}]},
+  {g:"E", gt:"Retrieval & audit", items:[
+    {n:17,t:"Vendor-wide document search across all transaction types"},
+    {n:18,t:"Audit or records-request pull for one transaction"},
+    {n:19,t:"Procure-to-pay paper trail assembly"}]},
+  {g:"F", gt:"Future / conditional", items:[
+    {n:20,t:"Grant documentation — configured, no records yet"}]}
+];
+
+var GAP_OPTS = [
+  {v:"ok",   t:"Answered",        tone:"ok"},
+  {v:"warn", t:"Needs follow-up", tone:"warn"},
+  {v:"idle", t:"Not discussed",   tone:"idle"}
+];
+
+var GAPS = [
+  {id:"g1", k:"Known limit", t:"Invoice entry can't be demonstrated in TEST",
+   d:"The clone doesn't run posting, so this pass uses existing invoice numbers. Entry with attach was proven separately. <b>Ask:</b> does anyone need to watch entry-with-attach before sign-off?"},
+  {id:"g2", k:"Known limit", t:"Receiving has no attach point on FPARCVD",
+   d:"Packing slips file on the purchase order instead. <b>Ask:</b> who actually receives, and does filing from the PO page fit what they do?"},
+  {id:"g3", k:"Known limit", t:"Grants is configured but empty",
+   d:"B-F-GRNT is built and keyed, but no grant records exist in Banner to attach to. <b>Ask:</b> is grants in phase one at all?"},
+  {id:"g4", k:"Decision", t:"Who can delete or re-index a mis-filed document?",
+   d:"Someone will file a packing slip on the wrong PO in week one. <b>Ask:</b> who fixes it, and how does a user request the fix?"},
+  {id:"g5", k:"Decision", t:"Retention — how long do these documents live?",
+   d:"<b>Ask:</b> is there a retention schedule these types have to follow, and does anything have to be purged on a clock?"},
+  {id:"g6", k:"Decision", t:"Security — who can see what?",
+   d:"<b>Ask:</b> should AP see sole-source justifications and contracts? Should Purchasing see payment support? Restrict by application, by type, or not at all?"},
+  {id:"g7", k:"Decision", t:"Scanning vs. import",
+   d:"Everything demonstrated is Import File — a PDF that already exists. <b>Ask:</b> how much still arrives on paper, and who would scan it?"},
+  {id:"g8", k:"Decision", t:"What happens to what's already in drives and email?",
+   d:"<b>Ask:</b> go-forward only from a cutover date, or is there a backfile — and who would do it?"},
+  {id:"g9", k:"Decision", t:"Do descriptions need a convention?",
+   d:"Indexing is automatic; the description field is free text. <b>Ask:</b> is index-by-transaction enough to find things, or do we need a naming rule?"},
+  {id:"g10", k:"Decision", t:"Training and go-live",
+   d:"<b>Ask:</b> who needs training and in what order — AP, Purchasing, requisition originators, approvers? Target date, and what has to be true first?"}
+];
+
+/* ============ state ============ */
+
+var state = { meta:{}, resp:{}, note:{}, text:{}, actions:[], park:[] };
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function optHTML(qid, opts){
+  return opts.map(function(o){
+    return '<label class="opt" data-tone="'+o.tone+'" data-v="'+o.v+'">'+
+      '<input type="radio" name="q_'+qid+'" value="'+o.v+'">'+esc(o.t)+'</label>';
+  }).join("");
+}
+function note(id, ph){
+  return '<textarea data-note="'+id+'" placeholder="'+esc(ph)+'"></textarea>'+
+         '<div class="pnote" data-pfor="'+id+'"></div>';
+}
+function line(id, ph){
+  return '<input type="text" data-text="'+id+'" placeholder="'+esc(ph)+'">';
+}
+
+/* ---- agenda ---- */
+function renderAgenda(){
+  document.getElementById("agendaList").innerHTML = AGENDA.map(function(a){
+    return '<li><span class="clock">'+esc(a.c)+'<small>'+esc(a.d)+'</small></span>'+
+      '<div><h4>'+esc(a.t)+'</h4><p>'+esc(a.b)+'</p></div></li>';
+  }).join("");
+}
+
+/* ---- demo ---- */
+function renderDemo(){
+  document.getElementById("demoList").innerHTML = DEMO.map(function(s,i){
+    var steps = s.steps.map(function(st){
+      return "<li>"+st.s+(st.e?'<span class="expect"><b>Expected</b> — '+st.e+"</span>":"")+"</li>";
+    }).join("");
+    return '<article class="card" data-card="'+s.id+'">'+
+      '<div class="card-head"><div><h3>'+(i+1)+'. '+esc(s.title)+'</h3>'+
+      '<div class="tagline">'+s.path+'</div></div><span class="chip">'+esc(s.stage)+'</span></div>'+
+      '<div class="card-body"><p class="usecase">'+esc(s.usecase)+'</p>'+
+      '<ol class="steps">'+steps+'</ol>'+
+      (s.watch?'<div class="watch"><b>Say this out loud</b>'+esc(s.watch)+'</div>':'')+
+      (s.caveat?'<div class="caveat"><b>Out of scope for this pass</b>'+esc(s.caveat)+'</div>':'')+
+      '<div class="respond"><span class="rlabel">Result</span>'+
+      '<div class="opts" data-q="'+s.id+'">'+optHTML(s.id,DEMO_OPTS)+'</div>'+
+      note(s.id,"What happened, and what the room said…")+'</div>'+
+      '</div></article>';
+  }).join("");
+
+  document.getElementById("quickList").innerHTML = QUICK.map(function(q){
+    return '<div class="row" data-card="'+q.id+'">'+
+      '<div class="row-head"><h4>'+esc(q.t)+'</h4></div>'+
+      '<p><code>'+esc(q.p)+'</code></p>'+
+      '<div class="opts" data-q="'+q.id+'">'+optHTML(q.id,DEMO_OPTS)+'</div>'+
+      note(q.id,"Anything unexpected…")+'</div>';
+  }).join("");
+}
+
+/* ---- questions ---- */
+function qcards(list, target){
+  document.getElementById(target).innerHTML = list.map(function(q,i){
+    return '<div class="qcard"><span class="qn">Q'+(i+1)+'</span>'+
+      '<h4>'+esc(q.q)+'</h4><p class="hint">'+esc(q.h)+'</p>'+
+      note(q.id,"What they said — verbatim where you can…")+'</div>';
+  }).join("");
+}
+
+/* ---- transactions ---- */
+function renderTxn(){
+  document.getElementById("txnList").innerHTML = TXN.map(function(n){
+    var p = "x"+n+"_";
+    return '<div class="txn"><h4><span class="chip">Transaction '+n+'</span></h4>'+
+      '<div class="txn-grid">'+
+        '<div class="field"><label>Number (R / P / I)</label>'+line(p+"num","e.g. P2600010")+'</div>'+
+        '<div class="field"><label>Vendor</label>'+line(p+"vend","Who it was with")+'</div>'+
+        '<div class="field"><label>How it arrived</label>'+line(p+"how","Paper · email · portal · fax")+'</div>'+
+        '<div class="field"><label>Where it lives now</label>'+line(p+"where","Drive path, inbox, binder, desk")+'</div>'+
+      '</div>'+
+      note(p+"story","What documents were involved, who else needed a copy, what slowed it down…")+
+      '</div>';
+  }).join("");
+}
+
+/* ---- rank ---- */
+function renderRank(){
+  document.getElementById("rankList").innerHTML = TYPES.map(function(app){
+    var rows = app.items.map(function(it){
+      return '<div class="rank" data-card="'+it.id+'">'+
+        '<div class="rank-head"><span class="chip">'+esc(it.name)+'</span>'+
+        '<span class="d">'+esc(it.d)+'</span></div>'+
+        '<div class="opts" data-q="'+it.id+'">'+optHTML(it.id,RANK_OPTS)+'</div>'+
+        '<div class="who"><input type="text" data-text="who_'+it.id+'" placeholder="Who handles it — and anything surprising about the number"></div>'+
+        '</div>';
+    }).join("");
+    return '<div class="groupbar"><h2>'+esc(app.app)+'</h2><span class="gnote">'+esc(app.appnote)+'</span></div>'+rows;
+  }).join("")+
+  '<div class="groupbar"><h2>Missing</h2><span class="gnote">A document they handle weekly that has no type above</span></div>'+
+  '<div class="rank">'+note("rank_missing","Name it, say what it’s for, and how often it comes through…")+'</div>';
+}
+
+/* ---- coverage ---- */
+function renderCov(){
+  document.getElementById("covList").innerHTML = COV.map(function(g){
+    var rows = g.items.map(function(it){
+      var id = "c"+it.n;
+      return '<div class="cov" data-card="'+id+'"><span class="cnum">'+it.n+'</span>'+
+        '<span class="ctitle">'+esc(it.t)+'</span>'+
+        '<div class="opts" data-q="'+id+'">'+optHTML(id,COV_OPTS)+'</div></div>';
+    }).join("");
+    return '<div class="groupbar"><h2>'+g.g+'. '+esc(g.gt)+'</h2></div>'+rows;
+  }).join("");
+}
+
+/* ---- gaps ---- */
+function renderGaps(){
+  document.getElementById("gapList").innerHTML = GAPS.map(function(g){
+    return '<div class="row" data-card="'+g.id+'">'+
+      '<div class="row-head"><span class="chip '+(g.k==="Known limit"?"warn":"n")+'">'+esc(g.k)+'</span>'+
+      '<h4>'+esc(g.t)+'</h4></div><p>'+g.d+'</p>'+
+      '<div class="opts" data-q="'+g.id+'">'+optHTML(g.id,GAP_OPTS)+'</div>'+
+      note(g.id,"The answer, or who has to make the call…")+'</div>';
+  }).join("");
+}
+
+/* ---- lists ---- */
+function renderActions(){
+  var el=document.getElementById("actionList");
+  el.innerHTML = state.actions.length ? state.actions.map(function(a,i){
+    return '<div class="mini"><span class="grow"><strong>'+esc(a.what)+'</strong></span>'+
+      '<span class="chip n">'+esc(a.who||"unassigned")+'</span>'+
+      '<span class="chip n">'+esc(a.when||"no date")+'</span>'+
+      '<button class="x no-print" type="button" data-del="a" data-i="'+i+'" aria-label="Remove">×</button></div>';
+  }).join("") : '<p class="empty">No action items yet.</p>';
+}
+function renderPark(){
+  var el=document.getElementById("parkList");
+  el.innerHTML = state.park.length ? state.park.map(function(p,i){
+    return '<div class="mini"><span class="grow">'+esc(p)+'</span>'+
+      '<button class="x no-print" type="button" data-del="p" data-i="'+i+'" aria-label="Remove">×</button></div>';
+  }).join("") : '<p class="empty">Nothing parked.</p>';
+}
+
+/* ============ derived ============ */
+
+function typeIds(){ var a=[]; TYPES.forEach(function(t){t.items.forEach(function(i){a.push(i.id);});}); return a; }
+function gapIds(){ return GAPS.map(function(g){return g.id;}); }
+function covIds(){ var a=[]; COV.forEach(function(g){g.items.forEach(function(i){a.push("c"+i.n);});}); return a; }
+function typeName(id){ var n=null; TYPES.forEach(function(a){a.items.forEach(function(i){ if(i.id===id) n=i.name; });}); return n; }
+
+function shortList(){
+  return typeIds().filter(function(id){
+    var v=state.resp[id]; return v==="daily"||v==="weekly";
+  });
+}
+
+function renderShortList(){
+  var el=document.getElementById("shortList");
+  var s=shortList();
+  el.innerHTML = s.length ? s.map(function(id){
+    return '<span class="chip '+(state.resp[id]==="daily"?"ok":"")+'">'+esc(typeName(id))+
+      ' · '+(state.resp[id]==="daily"?"daily":"weekly")+'</span>';
+  }).join("") : '<span class="empty">Nothing marked daily or weekly yet.</span>';
+}
+
+function updateCounts(){
+  var t=typeIds(), g=gapIds();
+  document.getElementById("n-rank").textContent =
+    t.filter(function(i){return state.resp[i];}).length+"/"+t.length;
+  document.getElementById("n-gaps").textContent =
+    g.filter(function(i){return state.resp[i];}).length+"/"+g.length;
+}
+
+/* ============ summary ============ */
+
+var TONE = {ok:"ok",warn:"warn",bad:"bad",idle:null,daily:"ok",weekly:"ok",monthly:"warn",rare:null,never:"bad"};
+
+function labelFor(id){
+  var d=DEMO.filter(function(x){return x.id===id;})[0]; if(d) return d.title;
+  var q=QUICK.filter(function(x){return x.id===id;})[0]; if(q) return q.t;
+  var e=QUESTIONS.concat(IQ).filter(function(x){return x.id===id;})[0]; if(e) return e.q;
+  var tn=typeName(id); if(tn) return tn;
+  var gg=GAPS.filter(function(x){return x.id===id;})[0]; if(gg) return gg.t;
+  var m=id.match(/^c(\d+)$/); if(m){ var o=null;
+    COV.forEach(function(g){g.items.forEach(function(i){ if(String(i.n)===m[1]) o=g.g+"."+i.n+"  "+i.t; });}); return o; }
+  if(id==="rank_missing") return "Document types with no home";
+  if(id==="scope_out") return "Out of scope for phase one";
+  if(id==="scope_ready") return "What has to be true before go-live";
+  var x=id.match(/^x(\d)_story$/); if(x) return "Transaction "+x[1];
+  return id;
+}
+function optText(id,v){
+  var sets={};
+  DEMO.concat(QUICK).forEach(function(d){sets[d.id]=DEMO_OPTS;});
+  typeIds().forEach(function(i){sets[i]=RANK_OPTS;});
+  covIds().forEach(function(i){sets[i]=COV_OPTS;});
+  gapIds().forEach(function(i){sets[i]=GAP_OPTS;});
+  var o=(sets[id]||[]).filter(function(x){return x.v===v;})[0];
+  return o?o.t:v;
+}
+function sumBlock(title, ids, filterFn){
+  var items = ids.filter(function(id){
+    var v=state.resp[id], n=(state.note[id]||"").trim();
+    if(filterFn && !filterFn(v,n)) return false;
+    return v||n;
+  });
+  var body = items.length ? items.map(function(id){
+    var v=state.resp[id]||"", n=(state.note[id]||"").trim();
+    return '<div class="sumitem" data-state="'+(TONE[v]||"")+'">'+
+      '<div class="t">'+esc(labelFor(id))+(v?' <span class="chip '+(TONE[v]||"n")+'">'+esc(optText(id,v))+'</span>':'')+'</div>'+
+      (n?'<div class="n">'+esc(n)+'</div>':'')+'</div>';
+  }).join("") : '<p class="empty">Nothing recorded.</p>';
+  return '<div class="sumsec"><h3>'+esc(title)+'</h3>'+body+'</div>';
+}
+
+function renderSummary(){
+  renderShortList();
+  var t=typeIds(), g=gapIds(), c=covIds();
+  function tally(ids,v){ return ids.filter(function(i){return state.resp[i]===v;}).length; }
+  var answered = QUESTIONS.filter(function(q){return (state.note[q.id]||"").trim();}).length;
+  var stats=[
+    {k:"Short list", v:shortList().length+" <small>/ "+t.length+" types</small>"},
+    {k:"Questions captured", v:answered+" <small>/ "+QUESTIONS.length+"</small>"},
+    {k:"Types never used", v:tally(t,"never")+""},
+    {k:"Workflows raised", v:tally(c,"ok")+" <small>/ "+c.length+"</small>"},
+    {k:"Decisions open", v:(g.length-tally(g,"ok"))+" <small>/ "+g.length+"</small>"},
+    {k:"Action items", v:state.actions.length+""}
+  ];
+  document.getElementById("statList").innerHTML = stats.map(function(s){
+    return '<div class="stat"><div class="k">'+esc(s.k)+'</div><div class="v">'+s.v+'</div></div>';
+  }).join("");
+
+  var html="";
+  html += '<div class="sumsec"><h3>Phase one short list</h3>'+
+    (shortList().length ? shortList().map(function(id){
+      return '<div class="sumitem" data-state="ok"><div class="t">'+esc(typeName(id))+
+        ' <span class="chip ok">'+esc(optText(id,state.resp[id]))+'</span></div>'+
+        ((state.text["who_"+id]||"").trim()?'<div class="n">'+esc(state.text["who_"+id])+'</div>':'')+'</div>';
+    }).join("") : '<p class="empty">Run the volume pass to produce the short list.</p>')+'</div>';
+
+  html += sumBlock("What they said", QUESTIONS.map(function(q){return q.id;}));
+  html += sumBlock("Deep-dive answers", IQ.map(function(q){return q.id;}));
+
+  var txnIds=[]; TXN.forEach(function(n){ txnIds.push("x"+n+"_story"); });
+  var txnHTML = txnIds.filter(function(id){return (state.note[id]||"").trim();}).map(function(id){
+    var n=id.charAt(1), p="x"+n+"_";
+    var meta=[state.text[p+"num"],state.text[p+"vend"],state.text[p+"how"],state.text[p+"where"]]
+      .filter(function(x){return x&&x.trim();}).join(" · ");
+    return '<div class="sumitem"><div class="t">Transaction '+n+(meta?' <span class="chip n">'+esc(meta)+'</span>':'')+'</div>'+
+      '<div class="n">'+esc(state.note[id])+'</div></div>';
+  }).join("");
+  html += '<div class="sumsec"><h3>Transactions walked through</h3>'+(txnHTML||'<p class="empty">None captured.</p>')+'</div>';
+
+  html += sumBlock("Types marked never used — candidates to drop", t, function(v){ return v==="never"; });
+  html += sumBlock("Gaps in the type list", ["rank_missing"]);
+  html += sumBlock("Workflows to prompt in the deep dives", c, function(v){ return v==="warn"; });
+  html += sumBlock("Scope", ["scope_out","scope_ready"]);
+  html += sumBlock("Demo results", DEMO.map(function(d){return d.id;}).concat(QUICK.map(function(q){return q.id;})));
+  html += sumBlock("Known limits & decisions", g);
+
+  html += '<div class="sumsec"><h3>Action items</h3>'+
+    (state.actions.length ? state.actions.map(function(a){
+      return '<div class="sumitem"><div class="t">'+esc(a.what)+'</div><div class="n">'+
+        esc(a.who||"unassigned")+" · "+esc(a.when||"no date")+'</div></div>';
+    }).join("") : '<p class="empty">None captured.</p>')+'</div>';
+  html += '<div class="sumsec"><h3>Parking lot</h3>'+
+    (state.park.length ? state.park.map(function(p){
+      return '<div class="sumitem"><div class="n">'+esc(p)+'</div></div>';
+    }).join("") : '<p class="empty">Nothing parked.</p>')+'</div>';
+
+  document.getElementById("sumBody").innerHTML = html;
+}
+
+/* ============ wiring ============ */
+
+function markSelected(qid,v){
+  var box=document.querySelector('[data-q="'+qid+'"]'); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll(".opt"),function(l){
+    var on=l.getAttribute("data-v")===v;
+    l.classList.toggle("sel",on);
+    var r=l.querySelector("input"); if(r) r.checked=on;
+  });
+  var card=document.querySelector('[data-card="'+qid+'"]');
+  if(card) card.setAttribute("data-state", (RANK_TONE[v]||TONE[v]||""));
+}
+
+document.addEventListener("change",function(e){
+  var r=e.target;
+  if(r.type==="radio" && r.name.indexOf("q_")===0){
+    var qid=r.name.slice(2);
+    state.resp[qid]=r.value;
+    markSelected(qid,r.value);
+    updateCounts(); renderShortList();
+  }
+});
+document.addEventListener("input",function(e){
+  var el=e.target; if(!el.hasAttribute) return;
+  if(el.hasAttribute("data-note")){
+    var id=el.getAttribute("data-note");
+    state.note[id]=el.value;
+    var p=document.querySelector('[data-pfor="'+id+'"]'); if(p) p.textContent=el.value;
+  }
+  if(el.hasAttribute("data-text")){
+    state.text[el.getAttribute("data-text")]=el.value;
+    el.setAttribute("value",el.value);
+  }
+  if(el.hasAttribute("data-meta")){
+    state.meta[el.getAttribute("data-meta")]=el.value;
+    if(el.tagName==="INPUT") el.setAttribute("value",el.value);
+  }
+});
+document.addEventListener("click",function(e){
+  var del=e.target.closest && e.target.closest("[data-del]");
+  if(!del) return;
+  var i=+del.getAttribute("data-i");
+  if(del.getAttribute("data-del")==="a"){ state.actions.splice(i,1); renderActions(); }
+  else { state.park.splice(i,1); renderPark(); }
+});
+
+var tabs=Array.prototype.slice.call(document.querySelectorAll(".tab"));
+tabs.forEach(function(t){
+  t.addEventListener("click",function(){
+    tabs.forEach(function(x){ x.setAttribute("aria-selected",String(x===t)); });
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.hidden = (p.id !== t.getAttribute("data-panel"));
+    });
+    if(t.getAttribute("data-panel")==="p-sum") renderSummary();
+    if(t.getAttribute("data-panel")==="p-scope") renderShortList();
+    window.scrollTo({top:0,behavior:"instant"});
+  });
+});
+
+document.getElementById("a-add").addEventListener("click",function(){
+  var w=document.getElementById("a-what"),o=document.getElementById("a-who"),d=document.getElementById("a-when");
+  if(!w.value.trim()){ w.focus(); return; }
+  state.actions.push({what:w.value.trim(),who:o.value.trim(),when:d.value.trim()});
+  w.value=o.value=d.value=""; renderActions(); w.focus();
+});
+document.getElementById("p-add").addEventListener("click",function(){
+  var w=document.getElementById("p-what");
+  if(!w.value.trim()){ w.focus(); return; }
+  state.park.push(w.value.trim()); w.value=""; renderPark(); w.focus();
+});
+["a-what","a-who","a-when"].forEach(function(id){
+  document.getElementById(id).addEventListener("keydown",function(e){
+    if(e.key==="Enter") document.getElementById("a-add").click(); });
+});
+document.getElementById("p-what").addEventListener("keydown",function(e){
+  if(e.key==="Enter") document.getElementById("p-add").click(); });
+
+var themes=["","light","dark"], ti=0;
+document.getElementById("themeBtn").addEventListener("click",function(){
+  ti=(ti+1)%3;
+  if(themes[ti]) document.documentElement.setAttribute("data-theme",themes[ti]);
+  else document.documentElement.removeAttribute("data-theme");
+});
+
+document.getElementById("printBtn").addEventListener("click",function(){
+  renderSummary();
+  document.querySelectorAll(".panel").forEach(function(p){ p.hidden=false; });
+  window.print();
+  setTimeout(function(){
+    var sel=document.querySelector('.tab[aria-selected="true"]').getAttribute("data-panel");
+    document.querySelectorAll(".panel").forEach(function(p){ p.hidden=(p.id!==sel); });
+  },300);
+});
+
+document.getElementById("saveBtn").addEventListener("click",function(){
+  renderSummary();
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ae-discovery-"+String(state.meta.sess||"session").replace(/\W+/g,"-").toLowerCase()+".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  dirty=false;
+});
+document.getElementById("loadBtn").addEventListener("click",function(){ document.getElementById("loadInput").click(); });
+document.getElementById("loadInput").addEventListener("change",function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var s=JSON.parse(fr.result);
+      state={meta:s.meta||{},resp:s.resp||{},note:s.note||{},text:s.text||{},actions:s.actions||[],park:s.park||[]};
+      applyState();
+    }catch(err){ alert("That file couldn't be read as session notes. Pick a file saved from this page."); }
+  };
+  fr.readAsText(f); e.target.value="";
+});
+
+function applyState(){
+  Object.keys(state.meta).forEach(function(k){
+    var el=document.querySelector('[data-meta="'+k+'"]');
+    if(el){ el.value=state.meta[k]; if(el.tagName==="INPUT") el.setAttribute("value",state.meta[k]); }
+  });
+  Object.keys(state.resp).forEach(function(k){ markSelected(k,state.resp[k]); });
+  Object.keys(state.note).forEach(function(k){
+    var el=document.querySelector('[data-note="'+k+'"]'); if(el) el.value=state.note[k];
+    var p=document.querySelector('[data-pfor="'+k+'"]'); if(p) p.textContent=state.note[k];
+  });
+  Object.keys(state.text).forEach(function(k){
+    var el=document.querySelector('[data-text="'+k+'"]');
+    if(el){ el.value=state.text[k]; el.setAttribute("value",state.text[k]); }
+  });
+  renderActions(); renderPark(); updateCounts(); renderShortList();
+}
+
+var dirty=false;
+document.addEventListener("input",function(){ dirty=true; });
+document.addEventListener("change",function(){ dirty=true; });
+window.addEventListener("beforeunload",function(e){ if(!dirty) return; e.preventDefault(); e.returnValue=""; });
+
+/* boot */
+renderAgenda(); renderDemo();
+qcards(QUESTIONS,"qList"); qcards(IQ,"iList");
+renderTxn(); renderRank(); renderCov(); renderGaps();
+renderActions(); renderPark(); updateCounts(); renderShortList();
+(function(){
+  var d=new Date();
+  var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var v=months[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+  var el=document.getElementById("m-date"); el.value=v; el.setAttribute("value",v); state.meta.date=v;
+  state.meta.sess=document.getElementById("m-sess").value;
+  state.meta.env=document.getElementById("m-env").value;
+})();
+})();
+</script>
+
+</body>
+</html>
